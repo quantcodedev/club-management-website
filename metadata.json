@@ -1,0 +1,8 @@
+{
+  "name": "L33TL3G10N — Tech Club Platform",
+  "description": "Centralized student technology club management platform for academic resources, events, notices, member networking, and project team recruitment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
