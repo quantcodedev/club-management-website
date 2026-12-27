@@ -15,6 +15,7 @@ const PUBLIC_LINKS: Array<{ view: AppView; label: string }> = [
   { view: 'events', label: 'Events' },
   { view: 'resources', label: 'Resources' },
   { view: 'projects', label: 'Projects' },
+  { view: 'leaderboard', label: 'Leaderboard' },
   { view: 'discussion', label: 'Discussion' },
   { view: 'network', label: 'Network' },
 ];
@@ -174,6 +175,11 @@ export function PublicShell({ currentView, user, onNavigate, children }: PublicS
             <div className="md:col-span-4 space-y-2.5">
               <p className="text-xs font-semibold tracking-wider uppercase text-[#5E5C54]">Community</p>
               <ul className="space-y-2 text-sm">
+                <li>
+                  <button type="button" onClick={() => onNavigate('leaderboard')} className="hover:text-[#D94E28] cursor-pointer">
+                    Leaderboard &amp; Coding Apps
+                  </button>
+                </li>
                 <li>
                   <button type="button" onClick={() => onNavigate('discussion')} className="hover:text-[#D94E28] cursor-pointer">
                     Discussion Lounge

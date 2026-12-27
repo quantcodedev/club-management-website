@@ -14,6 +14,7 @@ import { DashboardView } from './views/DashboardView';
 import { DiscussionView } from './views/DiscussionView';
 import { EventsView } from './views/EventsView';
 import { LandingView } from './views/LandingView';
+import { LeaderboardView } from './views/LeaderboardView';
 import { NetworkView } from './views/NetworkView';
 import { NoticesView } from './views/NoticesView';
 import { ProfileView } from './views/ProfileView';
@@ -42,6 +43,7 @@ const VALID_VIEWS = new Set<AppView>([
   'projects',
   'applications',
   'discussion',
+  'leaderboard',
   'profile',
   'admin',
 ]);
@@ -289,6 +291,8 @@ export default function App() {
             embeddedInWorkspace={Boolean(user && inWorkspace)}
           />
         );
+      case 'leaderboard':
+        return <LeaderboardView user={user} onNavigate={navigate} />;
       case 'profile':
         return user && profile ? (
           <ProfileView

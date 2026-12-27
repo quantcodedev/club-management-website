@@ -13,6 +13,7 @@ import {
   Megaphone,
   Menu,
   ShieldCheck,
+  Trophy,
   UserCircle,
   Users,
   X,
@@ -46,6 +47,7 @@ const VIEW_LABELS: Record<AppView, string> = {
   projects: 'Projects & Recruitment',
   applications: 'My Applications',
   discussion: 'Discussion Lounge',
+  leaderboard: 'Leaderboard & Apps',
   profile: 'Profile & Privacy',
   admin: 'Admin Console',
 };
@@ -102,6 +104,7 @@ export function WorkspaceShell({
     {
       title: 'Community & Build',
       items: [
+        { view: 'leaderboard', label: 'Leaderboard & Apps', icon: Trophy },
         { view: 'discussion', label: 'Discussion Lounge', icon: Hash },
         { view: 'network', label: 'Network Directory', icon: Users },
         { view: 'projects', label: 'Projects & Recruitment', icon: FolderGit2 },

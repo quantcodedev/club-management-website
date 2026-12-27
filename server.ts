@@ -7,12 +7,14 @@ import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
 import { initializeSchema } from './server/src/config/db.ts';
 import { seedDatabaseIfEmpty } from './server/src/config/seed.ts';
+import { seedCodingProfilesIfEmpty } from './server/src/config/seedCoding.ts';
 import { seedDiscussionIfEmpty } from './server/src/config/seedDiscussion.ts';
 import { initWebSocketServer } from './server/src/realtime/wsServer.ts';
 import adminRoutes from './server/src/routes/adminRoutes.ts';
 import authRoutes from './server/src/routes/authRoutes.ts';
 import discussionRoutes from './server/src/routes/discussionRoutes.ts';
 import eventRoutes from './server/src/routes/eventRoutes.ts';
+import leaderboardRoutes from './server/src/routes/leaderboardRoutes.ts';
 import noticeRoutes from './server/src/routes/noticeRoutes.ts';
 import profileRoutes from './server/src/routes/profileRoutes.ts';
 import projectRoutes from './server/src/routes/projectRoutes.ts';
@@ -24,6 +26,7 @@ async function startServer() {
   initializeSchema();
   seedDatabaseIfEmpty();
   seedDiscussionIfEmpty();
+  seedCodingProfilesIfEmpty();
 
   const app = express();
   const PORT = 3000;
@@ -44,6 +47,7 @@ async function startServer() {
   app.use('/api/events', eventRoutes);
   app.use('/api/projects', projectRoutes);
   app.use('/api/discussion', discussionRoutes);
+  app.use('/api/leaderboard', leaderboardRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api', profileRoutes);
 

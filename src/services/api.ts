@@ -2,10 +2,14 @@ import type {
   AdminOverview,
   AdminStudentRow,
   AuthUser,
+  CodingPlatformId,
+  CodingPlatformMeta,
+  CodingProfileItem,
   DiscussionChannel,
   DiscussionMember,
   DiscussionMessage,
   EventItem,
+  LeaderboardEntry,
   MyApplicationItem,
   NetworkMember,
   NoticeItem,
@@ -223,6 +227,45 @@ export const api = {
     ),
   togglePinDiscussionMessage: (id: number) =>
     request<{ isPinned: boolean }>(`/api/discussion/messages/${id}/pin`, { method: 'PATCH' }),
+
+  // Leaderboard & Coding Platforms
+  getLeaderboard: (params: { category?: string; search?: string; branch?: string } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.category) qs.set('category', params.category);
+    if (params.search) qs.set('search', params.search);
+    if (params.branch) qs.set('branch', params.branch);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request<{
+      category: string;
+      items: LeaderboardEntry[];
+      myEntry: LeaderboardEntry | null;
+      branches: string[];
+      platforms: CodingPlatformMeta[];
+    }>(`/api/leaderboard${suffix}`);
+  },
+  getMyCodingProfiles: () =>
+    request<{ items: CodingProfileItem[]; platforms: CodingPlatformMeta[] }>('/api/leaderboard/me'),
+  saveCodingProfile: (payload: {
+    platform: CodingPlatformId;
+    handle: string;
+    solvedCount?: number;
+    rating?: number;
+    rankLabel?: string;
+    reposCount?: number;
+    streakDays?: number;
+  }) =>
+    request<{ profile: CodingProfileItem }>('/api/leaderboard/me', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  deleteCodingProfile: (platform: CodingPlatformId) =>
+    request<{ ok: boolean }>(`/api/leaderboard/me/${encodeURIComponent(platform)}`, {
+      method: 'DELETE',
+    }),
+  syncCodingProfile: (platform: CodingPlatformId) =>
+    request<{ profile: CodingProfileItem }>(`/api/leaderboard/me/${encodeURIComponent(platform)}/sync`, {
+      method: 'POST',
+    }),
 
   // Admin
   getAdminOverview: () => request<AdminOverview>('/api/admin/overview'),

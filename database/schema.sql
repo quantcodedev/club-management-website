@@ -233,6 +233,23 @@ CREATE TABLE IF NOT EXISTS discussion_reactions (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS coding_profiles (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  platform TEXT NOT NULL CHECK (platform IN ('leetcode', 'hackerrank', 'codeforces', 'codechef', 'gfg', 'github', 'atcoder', 'kaggle')),
+  handle TEXT NOT NULL,
+  solved_count INTEGER NOT NULL DEFAULT 0,
+  rating INTEGER NOT NULL DEFAULT 0,
+  rank_label TEXT NOT NULL DEFAULT '',
+  repos_count INTEGER NOT NULL DEFAULT 0,
+  streak_days INTEGER NOT NULL DEFAULT 0,
+  sync_source TEXT NOT NULL DEFAULT 'MANUAL' CHECK (sync_source IN ('SYNCED', 'MANUAL')),
+  last_synced_at TEXT,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (user_id, platform),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 CREATE INDEX IF NOT EXISTS idx_resources_subject_sem ON resources(subject, semester);
 CREATE INDEX IF NOT EXISTS idx_notices_status_vis ON notices(status, visibility);
 CREATE INDEX IF NOT EXISTS idx_events_status_date ON events(status, event_date);
@@ -240,3 +257,4 @@ CREATE INDEX IF NOT EXISTS idx_projects_cat_rec ON projects(category, recruitmen
 CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications(user_id, is_read);
 CREATE INDEX IF NOT EXISTS idx_discussion_messages_channel ON discussion_messages(channel_id, id);
 CREATE INDEX IF NOT EXISTS idx_discussion_reactions_msg ON discussion_reactions(message_id);
+CREATE INDEX IF NOT EXISTS idx_coding_profiles_platform ON coding_profiles(platform);

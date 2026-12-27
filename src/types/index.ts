@@ -251,6 +251,65 @@ export interface DiscussionMember {
   online: boolean;
 }
 
+export type CodingPlatformId =
+  | 'leetcode'
+  | 'hackerrank'
+  | 'codeforces'
+  | 'codechef'
+  | 'gfg'
+  | 'github'
+  | 'atcoder'
+  | 'kaggle';
+
+export interface CodingPlatformMeta {
+  id: CodingPlatformId;
+  name: string;
+  shortCode: string;
+  tagline: string;
+  category: 'DSA & Interviews' | 'Competitive' | 'Open Source' | 'Data & ML';
+  homeUrl: string;
+  practiceUrl: string;
+  profileUrlTemplate: string;
+  supportsLiveSync: boolean;
+  accentHex: string;
+}
+
+export interface CodingProfileItem {
+  platform: CodingPlatformId;
+  handle: string;
+  profileUrl: string;
+  solvedCount: number;
+  rating: number;
+  rankLabel: string;
+  reposCount: number;
+  streakDays: number;
+  syncSource: 'SYNCED' | 'MANUAL';
+  lastSyncedAt: string | null;
+  updatedAt: string;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  userId: number;
+  fullName: string;
+  role: UserRole;
+  branch: string;
+  semester: number;
+  avatarTone: string;
+  eventsCount: number;
+  projectsCount: number;
+  resourcesCount: number;
+  messagesCount: number;
+  totalSolved: number;
+  totalRepos: number;
+  bestStreak: number;
+  clubXp: number;
+  codingXp: number;
+  totalScore: number;
+  categoryScore: number;
+  platforms: CodingProfileItem[];
+}
+
 export type AppView =
   | 'home'
   | 'about'
@@ -265,5 +324,6 @@ export type AppView =
   | 'projects'
   | 'applications'
   | 'discussion'
+  | 'leaderboard'
   | 'profile'
   | 'admin';
