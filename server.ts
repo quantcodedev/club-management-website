@@ -1,3 +1,4 @@
+import http from 'node:http';
 import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import express, { type NextFunction, type Request, type Response } from 'express';
@@ -6,8 +7,11 @@ import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
 import { initializeSchema } from './server/src/config/db.ts';
 import { seedDatabaseIfEmpty } from './server/src/config/seed.ts';
+import { seedDiscussionIfEmpty } from './server/src/config/seedDiscussion.ts';
+import { initWebSocketServer } from './server/src/realtime/wsServer.ts';
 import adminRoutes from './server/src/routes/adminRoutes.ts';
 import authRoutes from './server/src/routes/authRoutes.ts';
+import discussionRoutes from './server/src/routes/discussionRoutes.ts';
 import eventRoutes from './server/src/routes/eventRoutes.ts';
 import noticeRoutes from './server/src/routes/noticeRoutes.ts';
 import profileRoutes from './server/src/routes/profileRoutes.ts';
@@ -19,6 +23,7 @@ dotenv.config();
 async function startServer() {
   initializeSchema();
   seedDatabaseIfEmpty();
+  seedDiscussionIfEmpty();
 
   const app = express();
   const PORT = 3000;
@@ -38,6 +43,7 @@ async function startServer() {
   app.use('/api/notices', noticeRoutes);
   app.use('/api/events', eventRoutes);
   app.use('/api/projects', projectRoutes);
+  app.use('/api/discussion', discussionRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api', profileRoutes);
 
@@ -67,8 +73,11 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`L33TL3G10N server listening on http://0.0.0.0:${PORT}`);
+  const server = http.createServer(app);
+  initWebSocketServer(server);
+
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`L33TL3G10N server + WebSocket listening on http://0.0.0.0:${PORT}`);
   });
 }
 

@@ -34,8 +34,11 @@ export function NoticesView({ user }: { user: AuthUser | null }) {
   };
 
   useEffect(() => {
-    loadNotices();
-  }, [category]);
+    const timer = setTimeout(() => {
+      loadNotices();
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [category, search]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -172,7 +175,14 @@ export function NoticesView({ user }: { user: AuthUser | null }) {
           </div>
         ) : (
           items.map((n) => (
-            <article key={n.id} className="p-6 border border-[#DDD6C8] bg-[#FAF8F4] space-y-3">
+            <article
+              key={n.id}
+              className={`p-6 border editorial-card-hover space-y-3 ${
+                n.isPinned
+                  ? 'border-[#171916] bg-[#FAF8F4] shadow-sm'
+                  : 'border-[#DDD6C8] bg-[#FAF8F4]'
+              }`}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#5E5C54]">
                 <div className="flex items-center gap-2">
                   {n.isPinned && (

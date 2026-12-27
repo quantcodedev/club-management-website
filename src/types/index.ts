@@ -110,6 +110,9 @@ export interface ProjectItem {
   members?: ProjectMemberItem[];
   isOwner?: boolean;
   isMember?: boolean;
+  myApplicationStatus?: string | null;
+  applicationsCount?: number;
+  pendingApplicationsCount?: number;
   myApplication?: { id: number; status: string } | null;
 }
 
@@ -194,6 +197,60 @@ export interface AdminStudentRow {
   createdAt: string;
 }
 
+export interface DiscussionChannel {
+  id: number;
+  slug: string;
+  name: string;
+  category: string;
+  topic: string;
+  isReadonly: boolean;
+  sortOrder: number;
+  messageCount?: number;
+  lastActivity?: string | null;
+}
+
+export interface DiscussionReaction {
+  emoji: string;
+  count: number;
+  reactedByMe?: boolean;
+}
+
+export interface DiscussionReplyPreview {
+  id: number;
+  authorName: string;
+  content: string;
+}
+
+export interface DiscussionMessage {
+  id: number;
+  channelId: number;
+  authorId: number;
+  authorName: string;
+  authorRole: UserRole;
+  authorBranch: string;
+  authorSemester: number;
+  authorTone: string;
+  content: string;
+  replyToId: number | null;
+  replyPreview: DiscussionReplyPreview | null;
+  isPinned: boolean;
+  isEdited: boolean;
+  createdAt: string;
+  updatedAt: string;
+  reactions: DiscussionReaction[];
+}
+
+export interface DiscussionMember {
+  id: number;
+  fullName: string;
+  role: UserRole;
+  branch: string;
+  semester: number;
+  avatarTone: string;
+  bio: string;
+  online: boolean;
+}
+
 export type AppView =
   | 'home'
   | 'about'
@@ -207,5 +264,6 @@ export type AppView =
   | 'network'
   | 'projects'
   | 'applications'
+  | 'discussion'
   | 'profile'
   | 'admin';

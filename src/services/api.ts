@@ -2,6 +2,9 @@ import type {
   AdminOverview,
   AdminStudentRow,
   AuthUser,
+  DiscussionChannel,
+  DiscussionMember,
+  DiscussionMessage,
   EventItem,
   MyApplicationItem,
   NetworkMember,
@@ -15,8 +18,8 @@ import type {
 async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   const isFormData = options.body instanceof FormData;
   const headers: Record<string, string> = isFormData
-    ? {}
-    : { 'Content-Type': 'application/json' };
+    ? { 'X-Requested-With': 'fetch' }
+    : { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch' };
 
   const res = await fetch(url, {
     credentials: 'include',
@@ -151,12 +154,13 @@ export const api = {
     }>(`/api/events/${id}/attendees`),
 
   // Projects & Recruitment
-  getProjects: (params: { search?: string; category?: string; status?: string; recruitment?: boolean } = {}) => {
+  getProjects: (params: { search?: string; category?: string; status?: string; recruitment?: boolean; mine?: boolean } = {}) => {
     const qs = new URLSearchParams();
     if (params.search) qs.set('search', params.search);
     if (params.category) qs.set('category', params.category);
     if (params.status) qs.set('status', params.status);
     if (params.recruitment) qs.set('recruitment', '1');
+    if (params.mine) qs.set('mine', '1');
     return request<{ items: ProjectItem[] }>(`/api/projects?${qs.toString()}`);
   },
   getProject: (id: number) => request<{ project: ProjectItem }>(`/api/projects/${id}`),
@@ -177,6 +181,48 @@ export const api = {
   getMyApplications: () => request<{ items: MyApplicationItem[] }>('/api/projects/mine/applications'),
   withdrawApplication: (appId: number) =>
     request<{ ok: boolean }>(`/api/projects/mine/applications/${appId}`, { method: 'DELETE' }),
+
+  // Discussion (Discord-style realtime channels)
+  getDiscussionChannels: () =>
+    request<{ items: DiscussionChannel[]; onlineIds: number[] }>('/api/discussion/channels'),
+  createDiscussionChannel: (payload: { name: string; category: string; topic: string; isReadonly?: boolean }) =>
+    request<{ channel: DiscussionChannel }>('/api/discussion/channels', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  getDiscussionMembers: () =>
+    request<{ items: DiscussionMember[] }>('/api/discussion/members'),
+  getDiscussionMessages: (slug: string, params: { search?: string; pinned?: boolean } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.search) qs.set('search', params.search);
+    if (params.pinned) qs.set('pinned', '1');
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request<{ items: DiscussionMessage[] }>(
+      `/api/discussion/channels/${encodeURIComponent(slug)}/messages${suffix}`
+    );
+  },
+  sendDiscussionMessage: (slug: string, payload: { content: string; replyToId?: number | null }) =>
+    request<{ message: DiscussionMessage }>(`/api/discussion/channels/${encodeURIComponent(slug)}/messages`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  editDiscussionMessage: (id: number, content: string) =>
+    request<{ message: DiscussionMessage }>(`/api/discussion/messages/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ content }),
+    }),
+  deleteDiscussionMessage: (id: number) =>
+    request<{ ok: boolean }>(`/api/discussion/messages/${id}`, { method: 'DELETE' }),
+  toggleDiscussionReaction: (id: number, emoji: string) =>
+    request<{ reactions: Array<{ emoji: string; count: number; reactedByMe: boolean }> }>(
+      `/api/discussion/messages/${id}/reactions`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ emoji }),
+      }
+    ),
+  togglePinDiscussionMessage: (id: number) =>
+    request<{ isPinned: boolean }>(`/api/discussion/messages/${id}/pin`, { method: 'PATCH' }),
 
   // Admin
   getAdminOverview: () => request<AdminOverview>('/api/admin/overview'),

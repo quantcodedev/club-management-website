@@ -63,8 +63,11 @@ export function NetworkView({ user }: { user: AuthUser | null }) {
   };
 
   useEffect(() => {
-    loadNetwork();
-  }, [page, branch, semester, domain]);
+    const timer = setTimeout(() => {
+      loadNetwork();
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [page, branch, semester, domain, search]);
 
   const openProfile = async (id: number) => {
     const res = await api.getNetworkMember(id);
@@ -170,7 +173,10 @@ export function NetworkView({ user }: { user: AuthUser | null }) {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {members.map((m) => (
-            <article key={m.id} className="border border-[#DDD6C8] bg-[#FAF8F4] p-6 flex flex-col justify-between space-y-5">
+            <article
+              key={m.id}
+              className="border border-[#DDD6C8] bg-[#FAF8F4] editorial-card-hover p-6 flex flex-col justify-between space-y-5"
+            >
               <div className="space-y-3">
                 <div className="flex items-start gap-3.5">
                   <MemberAvatar name={m.fullName} tone={m.avatarTone} />

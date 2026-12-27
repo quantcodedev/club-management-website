@@ -106,6 +106,9 @@ router.get('/', optionalAuth, (req, res) => {
   const category = sanitizeString(req.query.category, 60);
   const status = sanitizeString(req.query.status, 40);
   const recruitmentOnly = req.query.recruitment === '1';
+  const mineOnly = req.query.mine === '1';
+  const viewerId = req.user?.id ?? null;
+  const isAdmin = req.user?.role === 'ADMIN';
 
   const conditions: string[] = ['p.is_archived = 0'];
   const params: Array<string | number> = [];
@@ -121,25 +124,49 @@ router.get('/', optionalAuth, (req, res) => {
   if (recruitmentOnly) {
     conditions.push("p.recruitment_open = 1 AND p.status != 'Completed'");
   }
+  if (mineOnly) {
+    if (!viewerId) {
+      res.json({ items: [] });
+      return;
+    }
+    conditions.push(
+      '(p.owner_id = ? OR EXISTS (SELECT 1 FROM project_members pm2 WHERE pm2.project_id = p.id AND pm2.user_id = ?))'
+    );
+    params.push(viewerId, viewerId);
+  }
   if (search) {
     conditions.push('(LOWER(p.title) LIKE ? OR LOWER(p.short_description) LIKE ? OR LOWER(p.tech_stack) LIKE ?)');
     params.push(`%${search}%`, `%${search}%`, `%${search}%`);
   }
 
   const whereClause = `WHERE ${conditions.join(' AND ')}`;
+  const selectParams: Array<string | number> = [];
+  if (viewerId !== null) {
+    selectParams.push(viewerId, viewerId);
+  }
+
   const rows = db
     .prepare(
       `SELECT p.id, p.owner_id, p.title, p.short_description, p.detailed_description,
               p.category, p.tech_stack, p.status, p.recruitment_open,
               p.github_url, p.live_demo_url, p.docs_url, p.created_at,
               u.full_name as owner_name,
-              (SELECT COUNT(*) FROM project_members pm WHERE pm.project_id = p.id) as team_size
+              (SELECT COUNT(*) FROM project_members pm WHERE pm.project_id = p.id) as team_size,
+              (SELECT COUNT(*) FROM project_applications pa WHERE pa.project_id = p.id AND pa.status != 'Withdrawn') as applications_count,
+              (SELECT COUNT(*) FROM project_applications pa WHERE pa.project_id = p.id AND pa.status IN ('Pending', 'Under Review')) as pending_applications_count
+              ${
+                viewerId !== null
+                  ? `,
+              EXISTS (SELECT 1 FROM project_members pmv WHERE pmv.project_id = p.id AND pmv.user_id = ?) as is_member,
+              (SELECT pav.status FROM project_applications pav WHERE pav.project_id = p.id AND pav.applicant_id = ? AND pav.status != 'Withdrawn' LIMIT 1) as my_application_status`
+                  : ''
+              }
        FROM projects p
        JOIN users u ON u.id = p.owner_id
        ${whereClause}
        ORDER BY p.created_at DESC, p.id DESC`
     )
-    .all(...params) as Array<{
+    .all(...selectParams, ...params) as Array<{
     id: number;
     owner_id: number;
     title: string;
@@ -155,26 +182,39 @@ router.get('/', optionalAuth, (req, res) => {
     created_at: string;
     owner_name: string;
     team_size: number;
+    applications_count: number;
+    pending_applications_count: number;
+    is_member?: number;
+    my_application_status?: string | null;
   }>;
 
   res.json({
-    items: rows.map((p) => ({
-      id: p.id,
-      ownerId: p.owner_id,
-      ownerName: p.owner_name,
-      title: p.title,
-      shortDescription: p.short_description,
-      detailedDescription: p.detailed_description,
-      category: p.category,
-      techStack: safeJsonParseArray(p.tech_stack),
-      status: p.status,
-      recruitmentOpen: p.recruitment_open === 1 && p.status !== 'Completed',
-      githubUrl: p.github_url,
-      liveDemoUrl: p.live_demo_url,
-      docsUrl: p.docs_url,
-      teamSize: p.team_size,
-      createdAt: p.created_at,
-    })),
+    items: rows.map((p) => {
+      const isOwner = viewerId !== null && p.owner_id === viewerId;
+      const canSeeCounts = isOwner || isAdmin;
+      return {
+        id: p.id,
+        ownerId: p.owner_id,
+        ownerName: p.owner_name,
+        title: p.title,
+        shortDescription: p.short_description,
+        detailedDescription: p.detailed_description,
+        category: p.category,
+        techStack: safeJsonParseArray(p.tech_stack),
+        status: p.status,
+        recruitmentOpen: p.recruitment_open === 1 && p.status !== 'Completed',
+        githubUrl: p.github_url,
+        liveDemoUrl: p.live_demo_url,
+        docsUrl: p.docs_url,
+        teamSize: p.team_size,
+        createdAt: p.created_at,
+        isOwner,
+        isMember: viewerId !== null && p.is_member === 1,
+        myApplicationStatus: viewerId !== null ? p.my_application_status || null : null,
+        applicationsCount: canSeeCounts ? p.applications_count : undefined,
+        pendingApplicationsCount: canSeeCounts ? p.pending_applications_count : undefined,
+      };
+    }),
   });
 });
 
@@ -415,19 +455,19 @@ router.delete('/:id', requireAuth, (req, res) => {
   res.json({ ok: true });
 });
 
-router.post('/:id/apply', requireAuth, (req, res) => {
+const handleRecruitApply = (req: any, res: any) => {
   const projectId = Number(req.params.id);
   const applicantId = req.user!.id;
 
   const introduction = sanitizeString(req.body?.introduction, 1500);
   const skillsToContribute = sanitizeString(req.body?.skillsToContribute, 600);
-  const motivation = sanitizeString(req.body?.motivation, 1500);
+  const motivation = sanitizeString(req.body?.motivation, 1500) || introduction;
   const githubUrl = sanitizeString(req.body?.githubUrl, 300);
   const portfolioUrl = sanitizeString(req.body?.portfolioUrl, 300);
   const consentShareContact = Boolean(req.body?.consentShareContact) ? 1 : 0;
 
-  if (introduction.length < 10 || skillsToContribute.length < 3 || motivation.length < 10) {
-    res.status(400).json({ error: 'Please complete your introduction, contribution skills, and motivation.' });
+  if (introduction.length < 5 || skillsToContribute.length < 2 || motivation.length < 5) {
+    res.status(400).json({ error: 'Please share a brief intro and the skills you want to contribute.' });
     return;
   }
   if (!isValidHttpUrl(githubUrl) || !isValidHttpUrl(portfolioUrl)) {
@@ -498,8 +538,8 @@ router.post('/:id/apply', requireAuth, (req, res) => {
       createNotification(
         project.owner_id,
         'APPLICATION_RECEIVED',
-        `New team application for ${project.title}`,
-        `${req.user!.fullName} applied to join "${project.title}".`,
+        `Recruit request for ${project.title}`,
+        `${req.user!.fullName} wants to join "${project.title}" (${skillsToContribute.slice(0, 80)}).`,
         'projects'
       );
 
@@ -514,7 +554,10 @@ router.post('/:id/apply', requireAuth, (req, res) => {
     }
     throw err;
   }
-});
+};
+
+router.post('/:id/apply', requireAuth, handleRecruitApply);
+router.post('/:id/recruit', requireAuth, handleRecruitApply);
 
 router.get('/:id/applications', requireAuth, (req, res) => {
   const projectId = Number(req.params.id);

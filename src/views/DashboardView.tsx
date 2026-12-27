@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, Calendar, FolderGit2, Megaphone, UserCheck } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, FolderGit2, Hash, Megaphone } from 'lucide-react';
 import { MemberAvatar } from '../components/BrandMark';
+import { AnimatedCounter } from '../components/MotionPrimitives';
 import { api } from '../services/api';
 import type {
   AppView,
@@ -67,17 +68,25 @@ export function DashboardView({ user, profile, onNavigate }: DashboardViewProps)
         <div className="flex flex-wrap gap-3 shrink-0">
           <button
             type="button"
-            onClick={() => onNavigate('profile')}
-            className="px-4 py-2 text-sm font-medium border border-[#171916] text-[#171916] hover:bg-[#E9E3D8] cursor-pointer whitespace-nowrap"
+            onClick={() => onNavigate('discussion')}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold bg-[#171916] text-[#F6F3EC] hover:bg-[#2E302C] cursor-pointer whitespace-nowrap"
           >
-            Edit Profile &amp; Privacy
+            <Hash className="w-4 h-4 text-[#D94E28]" />
+            <span>Discussion</span>
           </button>
           <button
             type="button"
             onClick={() => onNavigate('projects')}
-            className="px-4 py-2 text-sm font-medium bg-[#D94E28] text-[#FAF8F4] hover:bg-[#B83A18] cursor-pointer whitespace-nowrap"
+            className="px-4 py-2 text-sm font-semibold bg-[#D94E28] text-[#FAF8F4] hover:bg-[#B83A18] cursor-pointer whitespace-nowrap"
           >
             Browse Projects
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('profile')}
+            className="px-4 py-2 text-sm font-medium border border-[#171916] text-[#171916] hover:bg-[#E9E3D8] cursor-pointer whitespace-nowrap"
+          >
+            Profile &amp; Privacy
           </button>
         </div>
       </section>
@@ -87,56 +96,56 @@ export function DashboardView({ user, profile, onNavigate }: DashboardViewProps)
         <button
           type="button"
           onClick={() => onNavigate('registrations')}
-          className="text-left p-5 bg-[#FAF8F4] border border-[#DDD6C8] hover:border-[#171916] transition-colors cursor-pointer"
+          className="text-left p-5 bg-[#FAF8F4] border border-[#DDD6C8] editorial-card-hover cursor-pointer"
         >
           <div className="flex items-center justify-between text-[#5E5C54]">
             <span className="text-xs font-mono uppercase">Registered Events</span>
             <Calendar className="w-4 h-4 text-[#D94E28]" />
           </div>
-          <p className="mt-2 font-display text-2xl font-bold text-[#171916] tabular-nums">
-            {loading ? '—' : myEvents.length}
+          <p className="mt-2 font-display text-2xl font-bold text-[#171916]">
+            {loading ? '—' : <AnimatedCounter value={myEvents.length} />}
           </p>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate('applications')}
-          className="text-left p-5 bg-[#FAF8F4] border border-[#DDD6C8] hover:border-[#171916] transition-colors cursor-pointer"
+          className="text-left p-5 bg-[#FAF8F4] border border-[#DDD6C8] editorial-card-hover cursor-pointer"
         >
           <div className="flex items-center justify-between text-[#5E5C54]">
             <span className="text-xs font-mono uppercase">My Applications</span>
             <FolderGit2 className="w-4 h-4 text-[#D94E28]" />
           </div>
-          <p className="mt-2 font-display text-2xl font-bold text-[#171916] tabular-nums">
-            {loading ? '—' : applications.length}
+          <p className="mt-2 font-display text-2xl font-bold text-[#171916]">
+            {loading ? '—' : <AnimatedCounter value={applications.length} />}
           </p>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate('resources')}
-          className="text-left p-5 bg-[#FAF8F4] border border-[#DDD6C8] hover:border-[#171916] transition-colors cursor-pointer"
+          className="text-left p-5 bg-[#FAF8F4] border border-[#DDD6C8] editorial-card-hover cursor-pointer"
         >
           <div className="flex items-center justify-between text-[#5E5C54]">
             <span className="text-xs font-mono uppercase">Academic Archive</span>
             <BookOpen className="w-4 h-4 text-[#5D6939]" />
           </div>
-          <p className="mt-2 font-display text-2xl font-bold text-[#171916] tabular-nums">
-            {loading ? '—' : resources.length}+
+          <p className="mt-2 font-display text-2xl font-bold text-[#171916]">
+            {loading ? '—' : <AnimatedCounter value={resources.length} suffix="+" />}
           </p>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate('notices')}
-          className="text-left p-5 bg-[#FAF8F4] border border-[#DDD6C8] hover:border-[#171916] transition-colors cursor-pointer"
+          className="text-left p-5 bg-[#FAF8F4] border border-[#DDD6C8] editorial-card-hover cursor-pointer"
         >
           <div className="flex items-center justify-between text-[#5E5C54]">
             <span className="text-xs font-mono uppercase">Active Notices</span>
             <Megaphone className="w-4 h-4 text-[#5D6939]" />
           </div>
-          <p className="mt-2 font-display text-2xl font-bold text-[#171916] tabular-nums">
-            {loading ? '—' : notices.length}
+          <p className="mt-2 font-display text-2xl font-bold text-[#171916]">
+            {loading ? '—' : <AnimatedCounter value={notices.length} />}
           </p>
         </button>
       </section>

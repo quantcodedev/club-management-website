@@ -9,6 +9,7 @@
   --color-parchment: #E9E3D8;
   --color-paper: #FAF8F4;
   --color-charcoal: #171916;
+  --color-obsidian: #131411;
   --color-stone: #5E5C54;
   --color-vermilion: #D94E28;
   --color-vermilion-deep: #B83A18;
@@ -37,6 +38,43 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Subtle editorial hover texture line */
+.editorial-card-hover {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: #171916;
+  box-shadow: 0 10px 28px -18px rgba(23, 25, 22, 0.35);
+}
+
+/* Discord-scoped scrollbars (only used inside DiscussionView) */
+.discord-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #1A1B1E transparent;
+}
+
+.discord-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.discord-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.discord-scroll::-webkit-scrollbar-thumb {
+  background-color: #1A1B1E;
+  border-radius: 9999px;
+}
+
+.discord-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #111214;
 }
 
 @media (prefers-reduced-motion: reduce) {

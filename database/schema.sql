@@ -193,8 +193,50 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
+-- Discord-style Discussion Channels & Real-Time Chat
+CREATE TABLE IF NOT EXISTS discussion_channels (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'CLUB LOUNGE',
+  topic TEXT NOT NULL DEFAULT '',
+  is_readonly INTEGER NOT NULL DEFAULT 0,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_by INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS discussion_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel_id INTEGER NOT NULL,
+  author_id INTEGER NOT NULL,
+  content TEXT NOT NULL,
+  reply_to_id INTEGER,
+  is_pinned INTEGER NOT NULL DEFAULT 0,
+  is_edited INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (channel_id) REFERENCES discussion_channels(id) ON DELETE CASCADE,
+  FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (reply_to_id) REFERENCES discussion_messages(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS discussion_reactions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  message_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  emoji TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (message_id, user_id, emoji),
+  FOREIGN KEY (message_id) REFERENCES discussion_messages(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 CREATE INDEX IF NOT EXISTS idx_resources_subject_sem ON resources(subject, semester);
 CREATE INDEX IF NOT EXISTS idx_notices_status_vis ON notices(status, visibility);
 CREATE INDEX IF NOT EXISTS idx_events_status_date ON events(status, event_date);
 CREATE INDEX IF NOT EXISTS idx_projects_cat_rec ON projects(category, recruitment_open);
 CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications(user_id, is_read);
+CREATE INDEX IF NOT EXISTS idx_discussion_messages_channel ON discussion_messages(channel_id, id);
+CREATE INDEX IF NOT EXISTS idx_discussion_reactions_msg ON discussion_reactions(message_id);

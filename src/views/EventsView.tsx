@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Calendar, CheckCircle2, Clock, MapPin, Plus, Search, Users, X } from 'lucide-react';
+import { StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
 import { api } from '../services/api';
 import type { AppView, AuthUser, EventItem } from '../types';
 
@@ -223,20 +224,31 @@ export function EventsView({ user, mode = 'all', onNavigate, onRefreshNotificati
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {events.map((evt) => {
             const isFull = evt.registeredCount >= evt.capacity;
+            const fillPct = Math.min(100, Math.round((evt.registeredCount / Math.max(1, evt.capacity)) * 100));
             const deadlinePassed = new Date(evt.registrationDeadline).getTime() < Date.now();
             const canRegister = !evt.isRegistered && evt.status === 'OPEN' && !isFull && !deadlinePassed;
 
             return (
-              <article key={evt.id} className="border border-[#DDD6C8] bg-[#FAF8F4] flex flex-col justify-between">
+              <StaggerItem key={evt.id}>
+              <article className="h-full border border-[#DDD6C8] bg-[#FAF8F4] editorial-card-hover flex flex-col justify-between">
                 <div className="p-6 space-y-3">
                   <div className="flex items-center justify-between text-xs font-mono text-[#5E5C54]">
                     <span className="text-[#B83A18] font-semibold">{evt.category}</span>
                     <span className="tabular-nums">
                       {evt.registeredCount}/{evt.capacity} seats
                     </span>
+                  </div>
+
+                  <div className="w-full h-1 bg-[#E9E3D8] overflow-hidden">
+                    <div
+                      className={`h-full transition-all duration-500 ${
+                        isFull || fillPct >= 90 ? 'bg-[#D94E28]' : 'bg-[#5D6939]'
+                      }`}
+                      style={{ width: `${fillPct}%` }}
+                    />
                   </div>
 
                   <button
@@ -310,9 +322,10 @@ export function EventsView({ user, mode = 'all', onNavigate, onRefreshNotificati
                   )}
                 </div>
               </article>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGrid>
       )}
 
       {/* Event Details Modal */}

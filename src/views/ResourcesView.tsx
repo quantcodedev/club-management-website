@@ -57,8 +57,11 @@ export function ResourcesView({ user, onNavigate }: ResourcesViewProps) {
   };
 
   useEffect(() => {
-    loadResources();
-  }, [page, subject, category, semester]);
+    const timer = setTimeout(() => {
+      loadResources();
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [page, subject, category, semester, search]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -213,6 +216,24 @@ export function ResourcesView({ user, onNavigate }: ResourcesViewProps) {
           ))}
         </select>
       </form>
+
+      {(search || subject || category || semester) && (
+        <div className="flex justify-end -mt-3">
+          <button
+            type="button"
+            onClick={() => {
+              setSearch('');
+              setSubject('');
+              setCategory('');
+              setSemester('');
+              setPage(1);
+            }}
+            className="text-xs font-semibold text-[#B83A18] hover:underline cursor-pointer"
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="p-4 border border-[#D94E28] bg-[#D94E28]/10 text-sm text-[#B83A18]">{error}</div>
